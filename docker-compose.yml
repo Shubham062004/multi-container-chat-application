@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./chat-backend
+    container_name: chat-backend
+    ports:
+      - "4000:4000"
+    networks:
+      - chat-network
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+
+  frontend:
+    build: ./chat-frontend
+    container_name: chat-frontend
+    ports:
+      - "80:80"
+    networks:
+      - chat-network
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+networks:
+  chat-network:
+    driver: bridge
+    name: chat-network

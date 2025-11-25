@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Chat App</title>
+</head>
+<body>
+  <h1>Simple Chat</h1>
+  <input id="user" placeholder="Your name"/>
+  <input id="text" placeholder="Message"/>
+  <button onclick="sendMessage()">Send</button>
+  <ul id="messages"></ul>
+
+  <script>
+    const backendURL = "http://localhost:4000";
+
+    async function sendMessage() {
+      const user = document.getElementById("user").value;
+      const text = document.getElementById("text").value;
+      if (!user || !text) {
+        alert("Please enter name and message");
+        return;
+      }
+      try {
+        await fetch(`${backendURL}/send`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user, text })
+        });
+        document.getElementById("text").value = "";
+        loadMessages();
+      } catch (e) {
+        console.error("Error sending message:", e);
+        alert("Failed to send message. Is the backend running?");
+      }
+    }
+
+    async function loadMessages() {
+      try {
+        const res = await fetch(`${backendURL}/messages`);
+        const msgs = await res.json();
+        const ul = document.getElementById("messages");
+        ul.innerHTML = "";
+        msgs.forEach(m => {
+          const li = document.createElement("li");
+          li.textContent = `${m.user}: ${m.text}`;
+          ul.appendChild(li);
+        });
+      } catch (e) {
+        console.error("Error loading messages:", e);
+      }
+    }
+
+    loadMessages();
+    setInterval(loadMessages, 2000);
+  </script>
+</body>
+</html>
